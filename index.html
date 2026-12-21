@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ゆけむりネズミ</title>
+<meta name="claude:search" content="銭湯が舞台のパチスロ風ゲーム。湯屋のネズミが主人公で、番頭のネコと対決する。3つのリールを止めて遊び、BIG中は青7を狙うビタ押しの技術介入で上乗せを伸ばす。リール配列表、差枚グラフ、実績つき。スロット、slot machine game。">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="hall">
+  <section class="cabinet" aria-label="ゆけむりネズミ 筐体">
+    <h1 class="noren" aria-label="ゆけむりネズミ"><span>ゆ</span><span>け</span><span>む</span><span>り</span><span>ネ</span><span>ズ</span><span>ミ</span></h1>
+    <div class="screen"><canvas id="lcd" width="1280" height="560"></canvas>
+      <div id="titleCard" class="title-card"><button id="btnStart" class="fuda big">遊ぶ</button></div>
+      <div id="toast" class="toast" role="status"></div>
+    </div>
+    <div class="reelbox"><canvas id="reels" width="1280" height="500"></canvas></div>
+    <div class="meters">
+      <div><span>メダル</span><b id="mMedal">0</b></div><div><span>払い出し</span><b id="mPay">0</b></div><div><span id="mCountLabel">ゲーム</span><b id="mCount">0</b></div><div id="lamp" class="lamp" aria-hidden="true">♨</div>
+    </div>
+    <div class="deck">
+      <button id="btnLever" class="lever"><i></i><span>レバー</span></button>
+      <div class="stops"><button class="stop" data-r="0">左</button><button class="stop" data-r="1">中</button><button class="stop" data-r="2">右</button></div>
+      <button id="btnAuto" class="auto" aria-pressed="false">オート</button>
+    </div>
+    <p class="keys"><kbd>Space</kbd> レバー／順に停止　<kbd>Z</kbd><kbd>X</kbd><kbd>C</kbd> 各リール停止　<kbd>A</kbd> オート</p>
+  </section>
+
+  <aside class="bandai">
+    <section class="card level">
+      <h2>湯かげん<small>BIG中の難易度（1・2・3キー）</small></h2>
+      <div class="levels" id="levels"></div>
+    </section>
+    <div class="tabs" role="tablist"><button data-tab="data" class="on">データ</button><button data-tab="strips">配列</button><button data-tab="stamps">湯めぐり帳</button><button data-tab="help">遊び方</button><button data-tab="opts">設定</button></div>
+    <section class="card tab on" id="tab-data">
+      <div class="nums"><div><span>BIG</span><b id="dBig">0</b></div><div><span>REG</span><b id="dReg">0</b></div><div><span>総ゲーム</span><b id="dTotal">0</b></div><div><span>差枚</span><b id="dNet">0</b></div></div>
+      <canvas id="graph" width="640" height="240" aria-label="差枚の推移"></canvas>
+      <p class="sub" id="dHit"></p><ol class="hist" id="hist"></ol>
+    </section>
+    <section class="card tab" id="tab-strips">
+      <p>この台の配列です。<b>左リール6〜8番がネズミ3連</b>、ほぼ反対側の20番に青7があります。3リールとも1周21コマです。</p>
+      <canvas id="tblGame" class="tbl" aria-label="この台のリール配列"></canvas>
+    </section>
+    <section class="card tab" id="tab-stamps"><ul class="stamps" id="stamps"></ul></section>
+    <section class="card tab" id="tab-help">
+      <dl>
+        <dt>通常時</dt><dd>レバーを叩いて3つ止めるだけ。ベル8枚とリプレイは適当に押しても揃います。スイカ5枚、チェリー2枚は狙うと取れます。</dd>
+        <dt>ボーナス</dt><dd>リール下の♨が光ったら確定。7を狙ってください。青7揃いならBIG、7・7・BARならREG。光る前に<b>7とBARだけで一直線</b>になったらリーチ目です。</dd>
+        <dt>リール消灯</dt><dd>止めるたびにリールが暗くなる演出。2つ消えたらチャンス、3つ全部消えたらボーナス確定です。</dd>
+        <dt>湯かげんチャレンジ</dt><dd>BIG中のカットインで狙いの図柄を中段に止めると、湯上がりタイムを上乗せ。連続で決めるほど湯温が上がって上乗せが増え、外すと最初に戻ります。最終ゲームは3リール全部に7を狙う「一番勝負」（1は3コマ、2は2コマ、3はビタ）。難易度はカットインを見てからでも、最初のリールを止める前なら選び直せます。</dd>
+        <dt>ほかほかチャンス</dt><dd>REG後の20ゲーム。この間にBIGを引くと、湯上がりタイムが+30Gからスタートします。</dd>
+        <dt>湯上がりタイム</dt><dd>リプレイが揃いまくってメダルが減らない時間。ここで次のボーナスを引けば連チャンです。</dd>
+      </dl>
+    </section>
+    <section class="card tab" id="tab-opts">
+      <label>音量<input type="range" id="oVol" min="0" max="1" step="0.05"></label>
+      <label>図柄<select id="oSkin"><option value="hand">手描き</option><option value="clean">きれいめ</option></select></label>
+      <label>リール速度<select id="oSpeed"><option value="28">実機なみ（1周0.75秒）</option><option value="21">すこしゆっくり（1周1秒）</option><option value="14">ゆっくり（1周1.5秒）</option></select></label>
+      <label>タイミング補正<span><input type="range" id="oComp" min="-60" max="120" step="2"><output id="oCompV"></output></span></label>
+      <div class="row"><span class="sub" id="errAvg"></span><button id="btnCalib" class="fuda" disabled>ズレを補正に反映</button></div>
+      <p class="sub" id="lap">リール1周の時間は、回すとここに出ます</p>
+      <label>ボーナス確定後は自動で目押し<input type="checkbox" id="oAssist"></label>
+      <label>台の設定<select id="oSet"><option value="0">ひみつ（ランダム）</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select></label>
+      <div class="row"><button id="btnReveal" class="fuda">設定の答え合わせ</button><button id="btnReset" class="fuda">台を移る（データ初期化）</button></div>
+      <p class="sub">待てないときは</p>
+      <div class="row"><button class="fuda" data-force="BIG">次でBIGを引く</button><button class="fuda" data-force="REG">次でREGを引く</button></div>
+    </section>
+  </aside>
+</main>
+<script src="js/machine.js"></script>
+<script src="js/sound.js"></script>
+<script src="js/art.js"></script>
+<script src="js/scenes.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
